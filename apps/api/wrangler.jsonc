@@ -1,13 +1,35 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "splitit-api",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true
-  },
-  "vars": {
-    "ENVIRONMENT": "development"
-  }
+    "$schema":  "node_modules/wrangler/config-schema.json",
+    "name":  "splitit-app",
+    "main":  "src/index.ts",
+    "compatibility_date":  "2026-12-01",
+    "compatibility_flags":  [
+                                "nodejs_compat"
+                            ],
+    "assets":  {
+                   "directory":  "../web/dist",
+                   "binding":  "ASSETS",
+                   "not_found_handling":  "single-page-application",
+                   "run_worker_first":  [
+                                            "/api/*"
+                                        ]
+               },
+    "observability":  {
+                          "enabled":  true
+                      },
+    "upload_source_maps":  true,
+    "placement":  {
+                      "mode":  "smart"
+                  },
+    "triggers":  {
+                     "crons":  [
+                                   "17 3 */3 * *"
+                               ]
+                 },
+    "vars":  {
+                 "SUPABASE_URL":  "https://xqeievwqiosdplfvuubp.supabase.co",
+                 "SUPABASE_PUBLISHABLE_KEY":  "sb_publishable_3omnHliRKPCH1JTMmIK8Fw_erQVz3ur",
+                 "APP_ORIGIN":  "https://splitit-app.harshitacodes.workers.dev",
+                 "ENVIRONMENT":  "production"
+             }
 }
