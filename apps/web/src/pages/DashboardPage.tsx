@@ -33,6 +33,10 @@ export function DashboardPage() {
           <strong>Friends</strong>
           <span className="muted small">Requests and people you split with</span>
         </Link>
+        <Link to="/app/settings/payments" className="quick-action">
+          <strong>Payment details</strong>
+          <span className="muted small">Save an optional UPI ID for settlements</span>
+        </Link>
       </section>
 
       <section>

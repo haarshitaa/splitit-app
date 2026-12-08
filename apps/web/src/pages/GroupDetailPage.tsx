@@ -5,6 +5,8 @@ import { useAuth } from '../auth/AuthProvider'
 import { Alert } from '../components/Alert'
 import { Avatar } from '../components/Avatar'
 import { MemberPicker } from '../components/MemberPicker'
+import { SettleUpDialog } from '../components/SettleUpDialog'
+import { SettlementList } from '../components/SettlementList'
 import {
   addGroupMembers,
   createGroupInvite,
@@ -34,6 +36,7 @@ export function GroupDetailPage() {
   })
 
   const [selectedAdd, setSelectedAdd] = useState<string[]>([])
+  const [settleOpen, setSettleOpen] = useState(false)
   const [invite, setInvite] = useState<{ token: string; expires_at: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -231,7 +234,18 @@ export function GroupDetailPage() {
         </section>
 
         <section className="card">
-          <h2>Balances</h2>
+          <div className="section-heading">
+            <h2>Balances</h2>
+            {members.length > 1 && user ? (
+              <button
+                className="btn btn-primary btn-small"
+                type="button"
+                onClick={() => setSettleOpen(true)}
+              >
+                Settle up
+              </button>
+            ) : null}
+          </div>
           {balances.length === 0 ? (
             <p className="muted">Nothing to settle yet.</p>
           ) : (
@@ -258,6 +272,20 @@ export function GroupDetailPage() {
           </p>
         </section>
       </div>
+
+      {settleOpen && user ? (
+        <SettleUpDialog
+          group={detail.data}
+          balances={balances}
+          meId={user.id}
+          onClose={() => setSettleOpen(false)}
+        />
+      ) : null}
+
+      <section className="card">
+        <h2>Settlements</h2>
+        {user ? <SettlementList groupId={group.id} meId={user.id} /> : null}
+      </section>
 
       {isAdmin ? (
         <section className="card">

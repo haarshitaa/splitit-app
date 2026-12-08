@@ -833,3 +833,194 @@ code {
     align-items: stretch;
   }
 }
+
+/* Expense forms ----------------------------------------------------------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.stack-tight {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.payer-row,
+.split-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.payer-row:last-child,
+.split-row:last-child {
+  border-bottom: 0;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.check-row input {
+  accent-color: var(--brand);
+}
+
+.input-small {
+  width: 104px;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.input-suffix {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+}
+
+.split-owed {
+  min-width: 80px;
+  text-align: right;
+}
+
+.split-method {
+  margin-top: 0.8rem;
+}
+
+.detail-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.8rem;
+}
+
+.detail-summary h2 {
+  margin: 0;
+}
+
+/* Settlements and UPI ----------------------------------------------------- */
+
+.quick-actions {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 12, 28, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  width: min(100%, 640px);
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.modal .section-heading {
+  margin-bottom: 0;
+}
+
+.upi-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.upi-panel-main {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.upi-id-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.upi-qr {
+  background: #fff;
+  padding: 0.4rem;
+  border-radius: 10px;
+}
+
+.settlement-row {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settlement-row:last-child {
+  border-bottom: 0;
+}
+
+.settlement-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.2rem 0 0.4rem 2.4rem;
+}
+
+.status-pending {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.status-confirmed {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.status-disputed {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.status-voided {
+  opacity: 0.7;
+}
+
+@media (max-width: 620px) {
+  .form-grid,
+  .upi-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .payer-row,
+  .split-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .split-owed {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

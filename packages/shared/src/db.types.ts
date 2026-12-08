@@ -734,6 +734,9 @@ isOneToOne: true
 "can_view_profile":
 { Args: { "p_target": string }; Returns: boolean
                            },
+"confirm_settlement":
+{ Args: { "p_settlement": string }; Returns: undefined
+                           },
 "create_expense":
 { Args: { "p_client_request_id"?: string,"p_payload": Json }; Returns: string
                            },
@@ -747,6 +750,9 @@ isOneToOne: true
                            },
 "delete_expense":
 { Args: { "p_expected_version": number,"p_expense": string }; Returns: undefined
+                           },
+"dispute_settlement":
+{ Args: { "p_reason": string,"p_settlement": string }; Returns: undefined
                            },
 "expense_snapshot":
 { Args: { "p_expense": string }; Returns: Json
@@ -785,6 +791,9 @@ isOneToOne: true
 "leave_group":
 { Args: { "p_group": string }; Returns: undefined
                            },
+"record_settlement":
+{ Args: { "p_amount": number,"p_from": string,"p_group": string,"p_method"?: Database["public"]['Enums']["settlement_method"],"p_note"?: string,"p_payer_reference"?: string,"p_settled_on"?: string,"p_to": string }; Returns: string
+                           },
 "remove_friend":
 { Args: { "p_other": string }; Returns: undefined
                            },
@@ -796,11 +805,17 @@ isOneToOne: true
               "avatar_url": string,"display_name": string,"email_masked": string,"is_friend": boolean,"request_pending": boolean,"user_id": string
             }[]
                            },
+"set_payment_details":
+{ Args: { "p_upi_id": string }; Returns: undefined
+                           },
 "update_expense":
 { Args: { "p_expected_version": number,"p_expense": string,"p_payload": Json }; Returns: undefined
                            },
 "update_group":
 { Args: { "p_category"?: Database["public"]['Enums']["group_category"],"p_description"?: string,"p_group": string,"p_name"?: string,"p_simplify"?: boolean }; Returns: undefined
+                           },
+"void_settlement":
+{ Args: { "p_reason": string,"p_settlement": string }; Returns: undefined
                            }
           }
           Enums: {
