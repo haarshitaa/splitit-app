@@ -1061,7 +1061,7 @@ Check `from_user_id <> to_user_id`. Indexes: `(group_id, settled_on desc)`, `(fr
 | Column | Type | Constraints |
 |---|---|---|
 | `user_id` | uuid | PK, FK profiles on delete cascade |
-| `upi_id` | citext | nullable; `CHECK (upi_id IS NULL OR upi_id ~ '^[A-Za-z0-9._-]{2,256}@[A-Za-z]{2,64}$')` |
+| `upi_id` | citext | nullable; `CHECK (upi_id IS NULL OR upi_id ~ '^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,64}$')` |
 | `payee_name` | text | nullable; defaults to `profiles.display_name` |
 | `updated_at` | timestamptz | not null default now |
 
