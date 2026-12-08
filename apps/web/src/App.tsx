@@ -18,6 +18,7 @@ import { ExpenseDetailPage } from './pages/ExpenseDetailPage'
 import { PaymentSettingsPage } from './pages/PaymentSettingsPage'
 import { FriendExpensePage } from './pages/FriendExpensePage'
 import { FriendDetailPage } from './pages/FriendDetailPage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { FriendsPage } from './pages/FriendsPage'
 import { JoinGroupPage } from './pages/JoinGroupPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/app/expenses/:expenseId" element={<ExpenseDetailPage />} />
             <Route path="/app/expenses/:expenseId/edit" element={<ExpenseFormPage />} />
             <Route path="/app/settings/payments" element={<PaymentSettingsPage />} />
+            <Route path="/app/notifications" element={<NotificationsPage />} />
             <Route path="/app/friends" element={<FriendsPage />} />
             <Route path="/app/friends/:friendId" element={<FriendDetailPage />} />
             <Route path="/app/friends/:friendId/expenses/new" element={<FriendExpensePage />} />

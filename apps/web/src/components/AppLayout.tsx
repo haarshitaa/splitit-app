@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar } from './Avatar'
+import { NotificationBell } from './NotificationBell'
 
 export function AppLayout() {
   const { profile, user, signOut } = useAuth()
@@ -32,6 +33,7 @@ export function AppLayout() {
           >
             Friends
           </NavLink>
+          <NotificationBell />
         </nav>
         <div className="app-nav-user">
           <Avatar name={displayName} url={profile?.avatar_url} size={30} />
