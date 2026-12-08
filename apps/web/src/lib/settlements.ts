@@ -54,7 +54,7 @@ export async function savePaymentDetails(upiId: string) {
 }
 
 export async function recordSettlement(input: {
-  groupId: string
+  groupId: string | null
   fromUserId: string
   toUserId: string
   amountMinor: number
@@ -64,7 +64,7 @@ export async function recordSettlement(input: {
   payerReference?: string
 }) {
   const { data, error } = await supabase.rpc('record_settlement', {
-    p_group: input.groupId,
+    p_group: input.groupId as unknown as string,
     p_from: input.fromUserId,
     p_to: input.toUserId,
     p_amount: input.amountMinor,

@@ -319,7 +319,10 @@ export function GroupDetailPage() {
 
       {settleOpen && user ? (
         <SettleUpDialog
-          group={detail.data}
+          groupId={group.id}
+          title={group.name}
+          members={members}
+          profiles={profiles}
           balances={balances}
           meId={user.id}
           onClose={() => setSettleOpen(false)}

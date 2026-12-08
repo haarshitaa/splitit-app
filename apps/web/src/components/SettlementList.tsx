@@ -8,11 +8,13 @@ import {
   listGroupSettlements,
   voidSettlement,
 } from '../lib/settlements'
+import { listFriendSettlements } from '../lib/friendDetail'
 import { formatDate, formatInr } from '../lib/format'
 
 type SettlementListProps = {
-  groupId: string
   meId: string
+  groupId?: string
+  friendId?: string
 }
 
 const statusLabel: Record<string, string> = {
@@ -22,21 +24,32 @@ const statusLabel: Record<string, string> = {
   voided: 'Voided',
 }
 
-export function SettlementList({ groupId, meId }: SettlementListProps) {
+export function SettlementList({ meId, groupId, friendId }: SettlementListProps) {
   const queryClient = useQueryClient()
+  const friendMode = Boolean(friendId)
   const settlements = useQuery({
-    queryKey: ['settlements', groupId],
-    queryFn: () => listGroupSettlements(groupId),
+    queryKey: friendMode ? ['friend-settlements', meId, friendId] : ['settlements', groupId],
+    queryFn: () =>
+      friendMode
+        ? listFriendSettlements(meId, friendId!)
+        : listGroupSettlements(groupId!),
   })
 
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: ['settlements', groupId] })
-    await queryClient.invalidateQueries({ queryKey: ['group', groupId] })
-    await queryClient.invalidateQueries({ queryKey: ['groups'] })
-    await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
+    if (friendMode) {
+      await queryClient.invalidateQueries({ queryKey: ['friend-settlements', meId, friendId] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-detail'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
+      await queryClient.invalidateQueries({ queryKey: ['friends', meId] })
+    } else {
+      await queryClient.invalidateQueries({ queryKey: ['settlements', groupId] })
+      await queryClient.invalidateQueries({ queryKey: ['group', groupId] })
+      await queryClient.invalidateQueries({ queryKey: ['groups'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
+    }
   }
 
   const confirmMutation = useMutation({

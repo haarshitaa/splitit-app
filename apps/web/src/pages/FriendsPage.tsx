@@ -168,7 +168,7 @@ export function FriendsPage() {
               <li key={friendship.id} className="list-row">
                 <Avatar name={person.display_name} url={person.avatar_url} size={34} />
                 <div className="list-row-main">
-                  <strong>{person.display_name}</strong>
+                  <strong><Link to={`/app/friends/${person.id}`}>{person.display_name}</Link></strong>
                   <span className="muted small">wants to be friends</span>
                 </div>
                 <button
@@ -207,7 +207,7 @@ export function FriendsPage() {
               <li key={friendship.id} className="list-row">
                 <Avatar name={person.display_name} url={person.avatar_url} size={34} />
                 <div className="list-row-main">
-                  <strong>{person.display_name}</strong>
+                  <strong><Link to={`/app/friends/${person.id}`}>{person.display_name}</Link></strong>
                   <span className="muted small">Waiting for a response</span>
                 </div>
                 <button
@@ -238,7 +238,7 @@ export function FriendsPage() {
                 <li key={person.id} className="list-row">
                   <Avatar name={person.display_name} url={person.avatar_url} size={34} />
                   <div className="list-row-main">
-                    <strong>{person.display_name}</strong>
+                    <strong><Link to={`/app/friends/${person.id}`}>{person.display_name}</Link></strong>
                     <span className="muted small">
                       Friends since {formatDate(friendship.responded_at ?? friendship.created_at)}
                     </span>

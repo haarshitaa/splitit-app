@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { buildUpiUri } from '@splitit/shared'
-import type { GroupBalance, GroupDetail } from '../lib/data'
+import type { GroupBalance, PublicProfile } from '../lib/data'
 import { formatInr, parseRupeesToPaise, paiseToInput } from '../lib/format'
 import {
   getPaymentDetails,
@@ -14,8 +14,13 @@ import { Avatar } from './Avatar'
 
 type Direction = 'i_paid' | 'they_paid'
 
+type SettleMember = { user_id: string }
+
 type SettleUpDialogProps = {
-  group: GroupDetail
+  groupId: string | null
+  title: string
+  members: SettleMember[]
+  profiles: Map<string, PublicProfile>
   balances: GroupBalance[]
   meId: string
   onClose: () => void
@@ -36,9 +41,17 @@ function todayInput(): string {
   ).padStart(2, '0')}`
 }
 
-export function SettleUpDialog({ group, balances, meId, onClose }: SettleUpDialogProps) {
+export function SettleUpDialog({
+  groupId,
+  title,
+  members: allMembers,
+  profiles,
+  balances,
+  meId,
+  onClose,
+}: SettleUpDialogProps) {
   const queryClient = useQueryClient()
-  const members = group.members.filter((member) => member.user_id !== meId)
+  const members = allMembers.filter((member) => member.user_id !== meId)
   const myNet = balances.find((balance) => balance.user_id === meId)?.net_minor ?? 0
   const netFor = (userId: string) =>
     balances.find((balance) => balance.user_id === userId)?.net_minor ?? 0
@@ -65,7 +78,7 @@ export function SettleUpDialog({ group, balances, meId, onClose }: SettleUpDialo
 
   const fromId = direction === 'i_paid' ? meId : otherId
   const toId = direction === 'i_paid' ? otherId : meId
-  const recipient = group.profiles.get(toId)
+  const recipient = profiles.get(toId)
   const recipientName = recipient?.display_name ?? 'Recipient'
 
   const paymentDetails = useQuery({
@@ -84,20 +97,20 @@ export function SettleUpDialog({ group, balances, meId, onClose }: SettleUpDialo
         vpa: upiId,
         payeeName: paymentDetails.data?.payee_name ?? recipientName,
         amountMinor,
-        note: note || `SplitIt ${group.group.name}`,
+        note: note || `SplitIt ${title}`,
         reference,
       })
     } catch {
       return null
     }
-  }, [paymentDetails.data, amountMinor, note, recipientName, reference, group.group.name])
+  }, [paymentDetails.data, amountMinor, note, recipientName, reference, title])
 
   const mutation = useMutation({
     mutationFn: async () => {
       if (!otherId) throw new Error('Choose the other person.')
       if (amountMinor == null || amountMinor <= 0) throw new Error('Enter a valid amount.')
       return recordSettlement({
-        groupId: group.group.id,
+        groupId,
         fromUserId: fromId,
         toUserId: toId,
         amountMinor,
@@ -108,10 +121,15 @@ export function SettleUpDialog({ group, balances, meId, onClose }: SettleUpDialo
       })
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['group', group.group.id] })
-      await queryClient.invalidateQueries({ queryKey: ['groups'] })
-      await queryClient.invalidateQueries({ queryKey: ['settlements', group.group.id] })
+      if (groupId) {
+        await queryClient.invalidateQueries({ queryKey: ['group', groupId] })
+        await queryClient.invalidateQueries({ queryKey: ['groups'] })
+        await queryClient.invalidateQueries({ queryKey: ['settlements', groupId] })
+      }
       await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
+      await queryClient.invalidateQueries({ queryKey: ['friends', meId] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-detail'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-settlements'] })
       onClose()
     },
     onError: (mutationError: Error) => setError(mutationError.message),
@@ -165,7 +183,7 @@ export function SettleUpDialog({ group, balances, meId, onClose }: SettleUpDialo
               onChange={(event) => changeOther(event.target.value)}
             >
               {members.map((member) => {
-                const profile = group.profiles.get(member.user_id)
+                const profile = profiles.get(member.user_id)
                 const net = netFor(member.user_id)
                 return (
                   <option key={member.user_id} value={member.user_id}>
