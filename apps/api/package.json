@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@splitit/shared": "*",
     "hono": "^4.6.0"
   },
   "devDependencies": {
