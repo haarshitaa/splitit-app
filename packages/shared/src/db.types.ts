@@ -757,6 +757,11 @@ isOneToOne: true
 "expense_snapshot":
 { Args: { "p_expense": string }; Returns: Json
                            },
+"get_dashboard_summary":
+{ Args: { "p_from"?: string,"p_to"?: string }; Returns: {
+              "group_count": number,"month_paid_minor": number,"month_spend_minor": number,"net_minor": number,"owe_minor": number,"owed_minor": number
+            }[]
+                           },
 "get_expense_history":
 { Args: { "p_expense": string }; Returns: {
               "action": string,"actor_id": string,"after": Json,"before": Json,"changed_at": string
@@ -765,6 +770,16 @@ isOneToOne: true
 "get_group_balances":
 { Args: { "p_group": string }; Returns: {
               "net_minor": number,"user_id": string
+            }[]
+                           },
+"get_group_category_report":
+{ Args: { "p_from": string,"p_group": string,"p_to": string }; Returns: {
+              "category_name": string,"my_share_minor": number,"total_minor": number
+            }[]
+                           },
+"get_group_member_report":
+{ Args: { "p_from": string,"p_group": string,"p_to": string }; Returns: {
+              "display_name": string,"paid_minor": number,"share_minor": number,"user_id": string
             }[]
                            },
 "get_invite_preview":
@@ -788,8 +803,14 @@ isOneToOne: true
 "is_group_member":
 { Args: { "p_group": string }; Returns: boolean
                            },
+"keepalive":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "leave_group":
 { Args: { "p_group": string }; Returns: undefined
+                           },
+"notify_user":
+{ Args: { "p_actor": string,"p_body": string,"p_data"?: Json,"p_title": string,"p_type": string,"p_user": string }; Returns: undefined
                            },
 "record_settlement":
 { Args: { "p_amount": number,"p_from": string,"p_group": string,"p_method"?: Database["public"]['Enums']["settlement_method"],"p_note"?: string,"p_payer_reference"?: string,"p_settled_on"?: string,"p_to": string }; Returns: string

@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Avatar } from './Avatar'
+import { FullPageLoader } from './FullPageLoader'
 import { NotificationBell } from './NotificationBell'
 
 export function AppLayout() {
@@ -9,11 +11,14 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className="app-nav">
         <Link to="/app" className="brand">
           SplitIt
         </Link>
-        <nav className="app-nav-links">
+        <nav className="app-nav-links" aria-label="Primary">
           <NavLink
             to="/app"
             end
@@ -47,8 +52,10 @@ export function AppLayout() {
           </button>
         </div>
       </header>
-      <main className="app-main">
-        <Outlet />
+      <main id="main-content" className="app-main">
+        <Suspense fallback={<FullPageLoader label="Loading page..." />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

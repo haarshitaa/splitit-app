@@ -175,6 +175,9 @@ export function GroupDetailPage() {
           <Link className="btn btn-primary" to={`/app/groups/${group.id}/expenses/new`}>
             Add expense
           </Link>
+          <Link className="btn btn-ghost" to={`/app/groups/${group.id}/report`}>
+            Report
+          </Link>
           <button
             className="btn btn-ghost"
             type="button"

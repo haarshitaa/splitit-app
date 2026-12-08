@@ -4,10 +4,17 @@ import { useAuth } from '../auth/AuthProvider'
 import { EmptyState } from '../components/EmptyState'
 import { GroupCard } from '../components/GroupCard'
 import { listGroups } from '../lib/data'
+import { getDashboardSummary, monthRange } from '../lib/reports'
+import { formatInr } from '../lib/format'
 
 export function DashboardPage() {
   const { profile } = useAuth()
   const groups = useQuery({ queryKey: ['groups'], queryFn: listGroups })
+  const range = monthRange()
+  const summary = useQuery({
+    queryKey: ['dashboard-summary', range.from, range.to],
+    queryFn: () => getDashboardSummary(range.from, range.to),
+  })
 
   const firstName = profile?.display_name?.split(/\s+/)[0] ?? 'there'
 
@@ -23,6 +30,35 @@ export function DashboardPage() {
           New group
         </Link>
       </header>
+
+      <section className="summary-grid">
+        <div className="summary-card">
+          <span className="muted small">Overall net</span>
+          <strong className={(summary.data?.net_minor ?? 0) >= 0 ? "positive" : "negative"}>
+            {summary.data ? formatInr(summary.data.net_minor) : "—"}
+          </strong>
+          <span className="muted small">across groups and friends</span>
+        </div>
+        <div className="summary-card">
+          <span className="muted small">Owed to you (groups)</span>
+          <strong className="positive">
+            {summary.data ? formatInr(summary.data.owed_minor) : "—"}
+          </strong>
+          <span className="muted small">active groups: {summary.data?.group_count ?? "—"}</span>
+        </div>
+        <div className="summary-card">
+          <span className="muted small">You owe (groups)</span>
+          <strong className="negative">
+            {summary.data ? formatInr(summary.data.owe_minor) : "—"}
+          </strong>
+          <span className="muted small">settle from a group page</span>
+        </div>
+        <div className="summary-card">
+          <span className="muted small">Spent this month</span>
+          <strong>{summary.data ? formatInr(summary.data.month_spend_minor) : "—"}</strong>
+          <span className="muted small">your share</span>
+        </div>
+      </section>
 
       <section className="quick-actions">
         <Link to="/app/groups" className="quick-action">

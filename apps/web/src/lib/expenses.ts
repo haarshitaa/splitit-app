@@ -40,6 +40,19 @@ export type ExpenseListItem = {
   profiles: Map<string, PublicProfile>
 }
 
+export type ExpenseSort = 'newest' | 'oldest' | 'amount_high' | 'amount_low'
+
+export type ExpenseFilters = {
+  q?: string
+  from?: string
+  to?: string
+  categoryId?: string
+  personId?: string
+  minMinor?: number
+  maxMinor?: number
+  sort?: ExpenseSort
+}
+
 export async function listExpenseCategories(): Promise<CategoryRow[]> {
   const { data, error } = await supabase
     .from('expense_categories')
@@ -49,16 +62,64 @@ export async function listExpenseCategories(): Promise<CategoryRow[]> {
   return data ?? []
 }
 
-export async function listGroupExpenses(groupId: string): Promise<ExpenseListItem[]> {
-  const { data: expenses, error } = await supabase
+export async function listGroupExpenses(
+  groupId: string,
+  filters: ExpenseFilters = {},
+): Promise<ExpenseListItem[]> {
+  let personExpenseIds: string[] | null = null
+  if (filters.personId) {
+    const [{ data: participantRows, error: participantError }, { data: payerRows, error: payerError }] =
+      await Promise.all([
+        supabase
+          .from('expense_participants')
+          .select('expense_id')
+          .eq('user_id', filters.personId)
+          .limit(1000),
+        supabase
+          .from('expense_payers')
+          .select('expense_id')
+          .eq('user_id', filters.personId)
+          .limit(1000),
+      ])
+    if (participantError) throw new Error(participantError.message)
+    if (payerError) throw new Error(payerError.message)
+    personExpenseIds = [
+      ...new Set([
+        ...(participantRows ?? []).map((row) => row.expense_id),
+        ...(payerRows ?? []).map((row) => row.expense_id),
+      ]),
+    ]
+    if (personExpenseIds.length === 0) return []
+  }
+
+  let query = supabase
     .from('expenses')
     .select('*')
     .eq('group_id', groupId)
     .is('deleted_at', null)
-    .order('expense_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(100)
 
+  if (filters.q?.trim()) {
+    query = query.ilike('description', `%${filters.q.trim()}%`)
+  }
+  if (filters.from) query = query.gte('expense_date', filters.from)
+  if (filters.to) query = query.lte('expense_date', filters.to)
+  if (filters.categoryId) query = query.eq('category_id', filters.categoryId)
+  if (filters.minMinor !== undefined) query = query.gte('amount_minor', filters.minMinor)
+  if (filters.maxMinor !== undefined) query = query.lte('amount_minor', filters.maxMinor)
+  if (personExpenseIds) query = query.in('id', personExpenseIds)
+
+  const sort = filters.sort ?? 'newest'
+  if (sort === 'oldest') {
+    query = query.order('expense_date', { ascending: true }).order('created_at', { ascending: true })
+  } else if (sort === 'amount_high') {
+    query = query.order('amount_minor', { ascending: false }).order('expense_date', { ascending: false })
+  } else if (sort === 'amount_low') {
+    query = query.order('amount_minor', { ascending: true }).order('expense_date', { ascending: false })
+  } else {
+    query = query.order('expense_date', { ascending: false }).order('created_at', { ascending: false })
+  }
+
+  const { data: expenses, error } = await query.limit(100)
   if (error) throw new Error(error.message)
 
   const rows = expenses ?? []

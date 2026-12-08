@@ -1,0 +1,18 @@
+{
+  "name": "SplitIt",
+  "short_name": "SplitIt",
+  "description": "Split shared expenses, track balances and settle with UPI.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f6fb",
+  "theme_color": "#3f5bd9",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
