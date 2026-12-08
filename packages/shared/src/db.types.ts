@@ -716,6 +716,12 @@ isOneToOne: true
 "are_friends":
 { Args: { "p_other": string }; Returns: boolean
                            },
+"assert_expense_allocations":
+{ Args: { "p_expense": string }; Returns: undefined
+                           },
+"assert_expense_members":
+{ Args: { "p_group": string,"p_participants": Json,"p_payers": Json }; Returns: undefined
+                           },
 "assert_expense_totals":
 { Args: { "p_expense": string }; Returns: undefined
                            },
@@ -728,12 +734,26 @@ isOneToOne: true
 "can_view_profile":
 { Args: { "p_target": string }; Returns: boolean
                            },
+"create_expense":
+{ Args: { "p_client_request_id"?: string,"p_payload": Json }; Returns: string
+                           },
 "create_group":
 { Args: { "p_category"?: Database["public"]['Enums']["group_category"],"p_description"?: string,"p_member_ids"?: (string)[],"p_name": string }; Returns: string
                            },
 "create_group_invite":
 { Args: { "p_group": string }; Returns: {
               "expires_at": string,"token": string
+            }[]
+                           },
+"delete_expense":
+{ Args: { "p_expected_version": number,"p_expense": string }; Returns: undefined
+                           },
+"expense_snapshot":
+{ Args: { "p_expense": string }; Returns: Json
+                           },
+"get_expense_history":
+{ Args: { "p_expense": string }; Returns: {
+              "action": string,"actor_id": string,"after": Json,"before": Json,"changed_at": string
             }[]
                            },
 "get_group_balances":
@@ -775,6 +795,9 @@ isOneToOne: true
 { Args: { "p_query": string }; Returns: {
               "avatar_url": string,"display_name": string,"email_masked": string,"is_friend": boolean,"request_pending": boolean,"user_id": string
             }[]
+                           },
+"update_expense":
+{ Args: { "p_expected_version": number,"p_expense": string,"p_payload": Json }; Returns: undefined
                            },
 "update_group":
 { Args: { "p_category"?: Database["public"]['Enums']["group_category"],"p_description"?: string,"p_group": string,"p_name"?: string,"p_simplify"?: boolean }; Returns: undefined

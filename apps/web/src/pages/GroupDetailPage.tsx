@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Alert } from '../components/Alert'
 import { Avatar } from '../components/Avatar'
@@ -150,14 +150,19 @@ export function GroupDetailPage() {
             {me ? <span className="badge">You are {me.role}</span> : null}
           </div>
         </div>
-        <button
-          className="btn btn-ghost"
-          type="button"
-          onClick={onLeave}
-          disabled={leaveMutation.isPending}
-        >
-          {leaveMutation.isPending ? 'Leaving...' : 'Leave group'}
-        </button>
+        <div className="form-actions">
+          <Link className="btn btn-primary" to={`/app/groups/${group.id}/expenses/new`}>
+            Add expense
+          </Link>
+          <button
+            className="btn btn-ghost"
+            type="button"
+            onClick={onLeave}
+            disabled={leaveMutation.isPending}
+          >
+            {leaveMutation.isPending ? 'Leaving...' : 'Leave group'}
+          </button>
+        </div>
       </header>
 
       {error ? <Alert>{error}</Alert> : null}
@@ -248,7 +253,8 @@ export function GroupDetailPage() {
             </ul>
           )}
           <p className="muted small">
-            Balances are derived from expenses and settlements. Expense entry arrives next.
+            Balances are derived from expenses and settlements.{' '}
+            <Link to={`/app/groups/${group.id}/expenses`}>View expenses</Link>.
           </p>
         </section>
       </div>
