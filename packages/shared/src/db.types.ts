@@ -707,7 +707,13 @@ isOneToOne: true
                 }
           }
           Functions: {
-            "are_friends":
+            "accept_group_invite":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"add_group_members":
+{ Args: { "p_group": string,"p_user_ids": (string)[] }; Returns: number
+                           },
+"are_friends":
 { Args: { "p_other": string }; Returns: boolean
                            },
 "assert_expense_totals":
@@ -722,6 +728,14 @@ isOneToOne: true
 "can_view_profile":
 { Args: { "p_target": string }; Returns: boolean
                            },
+"create_group":
+{ Args: { "p_category"?: Database["public"]['Enums']["group_category"],"p_description"?: string,"p_member_ids"?: (string)[],"p_name": string }; Returns: string
+                           },
+"create_group_invite":
+{ Args: { "p_group": string }; Returns: {
+              "expires_at": string,"token": string
+            }[]
+                           },
 "get_group_balances":
 { Args: { "p_group": string }; Returns: {
               "net_minor": number,"user_id": string
@@ -730,6 +744,11 @@ isOneToOne: true
 "get_invite_preview":
 { Args: { "p_token": string }; Returns: {
               "expires_at": string,"group_name": string,"member_count": number
+            }[]
+                           },
+"get_my_group_summaries":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "category": Database["public"]['Enums']["group_category"],"currency": string,"group_id": string,"last_activity_at": string,"member_count": number,"my_net_minor": number,"my_role": Database["public"]['Enums']["member_role"],"name": string
             }[]
                            },
 "get_overall_balances":
@@ -742,6 +761,23 @@ isOneToOne: true
                            },
 "is_group_member":
 { Args: { "p_group": string }; Returns: boolean
+                           },
+"leave_group":
+{ Args: { "p_group": string }; Returns: undefined
+                           },
+"remove_friend":
+{ Args: { "p_other": string }; Returns: undefined
+                           },
+"remove_group_member":
+{ Args: { "p_group": string,"p_user": string }; Returns: undefined
+                           },
+"search_users":
+{ Args: { "p_query": string }; Returns: {
+              "avatar_url": string,"display_name": string,"email_masked": string,"is_friend": boolean,"request_pending": boolean,"user_id": string
+            }[]
+                           },
+"update_group":
+{ Args: { "p_category"?: Database["public"]['Enums']["group_category"],"p_description"?: string,"p_group": string,"p_name"?: string,"p_simplify"?: boolean }; Returns: undefined
                            }
           }
           Enums: {

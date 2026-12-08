@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { PublicOnly } from './auth/PublicOnly'
 import { RequireAuth } from './auth/RequireAuth'
+import { AppLayout } from './components/AppLayout'
 import { LandingPage } from './pages/LandingPage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
@@ -8,6 +9,11 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { GroupsPage } from './pages/GroupsPage'
+import { CreateGroupPage } from './pages/CreateGroupPage'
+import { GroupDetailPage } from './pages/GroupDetailPage'
+import { FriendsPage } from './pages/FriendsPage'
+import { JoinGroupPage } from './pages/JoinGroupPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export default function App() {
@@ -26,7 +32,14 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<RequireAuth />}>
-          <Route path="/app" element={<DashboardPage />} />
+          <Route element={<AppLayout />}>
+            <Route path="/app" element={<DashboardPage />} />
+            <Route path="/app/groups" element={<GroupsPage />} />
+            <Route path="/app/groups/new" element={<CreateGroupPage />} />
+            <Route path="/app/groups/:groupId" element={<GroupDetailPage />} />
+            <Route path="/app/friends" element={<FriendsPage />} />
+            <Route path="/join/:token" element={<JoinGroupPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

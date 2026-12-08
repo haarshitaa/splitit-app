@@ -1,120 +1,72 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-
-type ApiState =
-  | { state: 'checking' }
-  | { state: 'ok'; userId: string }
-  | { state: 'error' }
-
-type MeResponse = {
-  data?: { userId?: string }
-}
+import { EmptyState } from '../components/EmptyState'
+import { GroupCard } from '../components/GroupCard'
+import { listGroups } from '../lib/data'
 
 export function DashboardPage() {
-  const { session, user, profile, emailVerified, signOut, refreshProfile } = useAuth()
-  const [api, setApi] = useState<ApiState>({ state: 'checking' })
-  const [signingOut, setSigningOut] = useState(false)
+  const { profile } = useAuth()
+  const groups = useQuery({ queryKey: ['groups'], queryFn: listGroups })
 
-  useEffect(() => {
-    let active = true
-
-    async function checkApi() {
-      if (!session) return
-
-      try {
-        const response = await fetch('/api/v1/me', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const body = (await response.json()) as MeResponse
-        if (active) {
-          setApi({ state: 'ok', userId: body.data?.userId ?? 'unknown' })
-        }
-      } catch {
-        if (active) setApi({ state: 'error' })
-      }
-    }
-
-    void checkApi()
-    return () => {
-      active = false
-    }
-  }, [session])
-
-  async function onSignOut() {
-    setSigningOut(true)
-    await signOut()
-  }
+  const firstName = profile?.display_name?.split(/\s+/)[0] ?? 'there'
 
   return (
-    <main className="dashboard">
-      <header className="dashboard-header">
-        <Link to="/" className="brand">
-          SplitIt
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Dashboard</p>
+          <h1>Hi, {firstName}</h1>
+          <p className="muted">Here is where your shared money stands.</p>
+        </div>
+        <Link className="btn btn-primary" to="/app/groups/new">
+          New group
         </Link>
-        <button className="btn btn-ghost" type="button" onClick={onSignOut} disabled={signingOut}>
-          {signingOut ? 'Signing out...' : 'Sign out'}
-        </button>
       </header>
 
-      <section className="card">
-        <p className="eyebrow">Your account</p>
-        <h1>
-          {profile?.display_name ?? user?.email ?? 'Your account'}
-        </h1>
-        <p className="muted">{profile?.email ?? user?.email}</p>
+      <section className="quick-actions">
+        <Link to="/app/groups" className="quick-action">
+          <strong>Groups</strong>
+          <span className="muted small">Trips, homes and shared plans</span>
+        </Link>
+        <Link to="/app/friends" className="quick-action">
+          <strong>Friends</strong>
+          <span className="muted small">Requests and people you split with</span>
+        </Link>
+      </section>
 
-        <div className="badge-row">
-          <span className={`badge ${emailVerified ? 'badge-success' : 'badge-warning'}`}>
-            {emailVerified ? 'Email verified' : 'Email not verified'}
-          </span>
-          <span className="badge">INR</span>
-          <span className="badge">{profile?.timezone ?? 'Asia/Kolkata'}</span>
+      <section>
+        <div className="section-heading">
+          <h2>Your groups</h2>
+          {groups.data && groups.data.length > 0 ? (
+            <Link to="/app/groups" className="small">
+              View all
+            </Link>
+          ) : null}
         </div>
 
-        {!profile ? (
-          <div className="section">
-            <p className="muted">
-              Your profile is still being created. Refresh in a moment.
-            </p>
-            <button className="btn btn-ghost" type="button" onClick={() => void refreshProfile()}>
-              Refresh profile
-            </button>
+        {groups.isLoading ? (
+          <p className="muted">Loading groups...</p>
+        ) : groups.isError ? (
+          <p className="alert alert-error">Could not load groups.</p>
+        ) : groups.data && groups.data.length > 0 ? (
+          <div className="group-grid">
+            {groups.data.slice(0, 6).map((group) => (
+              <GroupCard key={group.group_id} group={group} />
+            ))}
           </div>
-        ) : null}
-
-        {!emailVerified ? (
-          <p className="muted small">
-            Verify your email from the link sent to your inbox before adding
-            groups or expenses.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="card">
-        <h2>API connection</h2>
-        {api.state === 'checking' ? (
-          <p className="muted">Checking the Hono API...</p>
-        ) : api.state === 'ok' ? (
-          <p className="positive">Authenticated as {api.userId}</p>
         ) : (
-          <div>
-            <p className="muted">
-              The API is not reachable. In a second terminal run{' '}
-              <code>npm run dev:api</code>, then reload.
-            </p>
-          </div>
+          <EmptyState
+            title="No groups yet"
+            description="Create a group for a trip, your home, or a one-off event."
+            action={
+              <Link className="btn btn-primary" to="/app/groups/new">
+                Create your first group
+              </Link>
+            }
+          />
         )}
       </section>
-
-      <section className="card">
-        <h2>Groups</h2>
-        <p className="muted">
-          Groups, friends and expenses arrive in the next milestones. The
-          database schema and Row Level Security are already in place.
-        </p>
-      </section>
-    </main>
+    </div>
   )
 }
