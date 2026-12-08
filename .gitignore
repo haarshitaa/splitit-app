@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local
+
+# Tooling
+.wrangler/
+.vite/
+.DS_Store
+*.log
+
+# Supabase local state (contains local keys and linked project data)
+supabase/.temp/
+supabase/.branches/
+supabase/backups/
