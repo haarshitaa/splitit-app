@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { simplifyDebts } from '@splitit/shared'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
@@ -52,6 +53,7 @@ export function GroupDetailPage() {
       setNotice(`${count} member${count === 1 ? '' : 's'} added.`)
       await queryClient.invalidateQueries({ queryKey: ['group', groupId] })
       await queryClient.invalidateQueries({ queryKey: ['groups'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
     },
     onError: (mutationError: Error) => setError(mutationError.message),
   })
@@ -71,6 +73,7 @@ export function GroupDetailPage() {
       setNotice('Member removed.')
       await queryClient.invalidateQueries({ queryKey: ['group', groupId] })
       await queryClient.invalidateQueries({ queryKey: ['groups'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
     },
     onError: (mutationError: Error) => setError(mutationError.message),
   })
@@ -79,6 +82,7 @@ export function GroupDetailPage() {
     mutationFn: () => leaveGroup(groupId!),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['groups'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
       navigate('/app/groups', { replace: true })
     },
     onError: (mutationError: Error) => setError(mutationError.message),
@@ -106,6 +110,20 @@ export function GroupDetailPage() {
   const { group, members, profiles, balances } = detail.data
   const balanceByUser = new Map(balances.map((balance) => [balance.user_id, balance.net_minor]))
   const memberIds = new Set(members.map((member) => member.user_id))
+
+  let suggestions: ReturnType<typeof simplifyDebts> = []
+  if (group.simplify_debts) {
+    try {
+      suggestions = simplifyDebts(
+        members.map((member) => ({
+          userId: member.user_id,
+          netMinor: balanceByUser.get(member.user_id) ?? 0,
+        })),
+      )
+    } catch {
+      suggestions = []
+    }
+  }
   const addable = (friends.data?.friends ?? [])
     .filter((friend) => !memberIds.has(friend.profile.id))
     .map((friend) => ({
@@ -266,6 +284,32 @@ export function GroupDetailPage() {
               })}
             </ul>
           )}
+          {suggestions.length > 0 ? (
+            <div className="subsection">
+              <h3>Suggested settlements</h3>
+              <ul className="list">
+                {suggestions.map((suggestion) => {
+                  const from = profiles.get(suggestion.fromUserId)
+                  const to = profiles.get(suggestion.toUserId)
+                  return (
+                    <li
+                      key={`${suggestion.fromUserId}-${suggestion.toUserId}`}
+                      className="list-row"
+                    >
+                      <span className="list-row-main">
+                        {from?.display_name ?? 'Member'} pays{' '}
+                        {to?.display_name ?? 'member'}
+                      </span>
+                      <span>{formatInr(suggestion.amountMinor)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="muted small">
+                Suggestions only. Recording a settlement is still user-reported.
+              </p>
+            </div>
+          ) : null}
           <p className="muted small">
             Balances are derived from expenses and settlements.{' '}
             <Link to={`/app/groups/${group.id}/expenses`}>View expenses</Link>.

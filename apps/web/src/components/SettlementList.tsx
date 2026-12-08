@@ -36,6 +36,7 @@ export function SettlementList({ groupId, meId }: SettlementListProps) {
     await queryClient.invalidateQueries({ queryKey: ['settlements', groupId] })
     await queryClient.invalidateQueries({ queryKey: ['group', groupId] })
     await queryClient.invalidateQueries({ queryKey: ['groups'] })
+    await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
   }
 
   const confirmMutation = useMutation({

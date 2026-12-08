@@ -41,6 +41,7 @@ export function ExpenseDetailPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['expenses'] })
       await queryClient.invalidateQueries({ queryKey: ['groups'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
       if (detail.data?.expense.group_id) {
         await queryClient.invalidateQueries({
           queryKey: ['group', detail.data.expense.group_id],

@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { Alert } from '../components/Alert'
 import { Avatar } from '../components/Avatar'
 import { TextField } from '../components/TextField'
+import { FriendExpenseForm } from '../components/FriendExpenseForm'
 import { getGroupDetail, type GroupDetail } from '../lib/data'
 import {
   createExpense,
@@ -35,7 +36,7 @@ function todayInput(): string {
 
 export function ExpenseFormPage() {
   const { groupId, expenseId } = useParams<{ groupId?: string; expenseId?: string }>()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const isEdit = Boolean(expenseId)
 
   const expense = useQuery({
@@ -67,6 +68,48 @@ export function ExpenseFormPage() {
       </div>
     )
   }
+  const detail = expense.data
+
+  if (isEdit && detail && !detail.expense.group_id) {
+    if (categories.isLoading) {
+      return <div className="page"><p className="muted">Loading form...</p></div>
+    }
+    if (!categories.data) {
+      return (
+        <div className="page page-narrow">
+          <Alert>Categories could not be loaded.</Alert>
+        </div>
+      )
+    }
+    if (!user) return null
+
+    const ids = new Set([
+      ...detail.payers.map((payer) => payer.user_id),
+      ...detail.participants.map((participant) => participant.user_id),
+      detail.expense.created_by,
+    ])
+    const people = [...ids].map((id) => {
+      const person = detail.profiles.get(id)
+      return {
+        id,
+        display_name:
+          person?.display_name ??
+          (id === user.id ? profile?.display_name ?? 'You' : 'Friend'),
+        avatar_url: person?.avatar_url,
+      }
+    })
+
+    return (
+      <FriendExpenseForm
+        mode="edit"
+        meId={user.id}
+        people={people}
+        categories={categories.data}
+        detail={detail}
+      />
+    )
+  }
+
   if (group.isLoading || categories.isLoading) {
     return <div className="page"><p className="muted">Loading form...</p></div>
   }
@@ -85,18 +128,6 @@ export function ExpenseFormPage() {
     )
   }
   if (!user) return null
-
-  const detail = expense.data
-  if (detail && !detail.expense.group_id) {
-    return (
-      <div className="page page-narrow">
-        <Alert>
-          Friend expenses are not editable yet. Group expenses are fully
-          supported.
-        </Alert>
-      </div>
-    )
-  }
 
   return (
     <ExpenseForm
@@ -369,6 +400,7 @@ function ExpenseForm({
       await queryClient.invalidateQueries({ queryKey: ['expenses', group.group.id] })
       await queryClient.invalidateQueries({ queryKey: ['group', group.group.id] })
       await queryClient.invalidateQueries({ queryKey: ['groups'] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
       await queryClient.invalidateQueries({ queryKey: ['expense', expenseId] })
       await queryClient.invalidateQueries({ queryKey: ['expense-history', expenseId] })
       navigate(`/app/expenses/${expenseId}`, { replace: true })

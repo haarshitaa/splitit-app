@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Alert } from '../components/Alert'
 import { Avatar } from '../components/Avatar'
 import { EmptyState } from '../components/EmptyState'
 import { TextField } from '../components/TextField'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { loadFriendBalances } from '../lib/friendBalances'
 import {
   cancelFriendRequest,
   loadFriendsData,
@@ -14,7 +16,7 @@ import {
   searchUsers,
   sendFriendRequest,
 } from '../lib/data'
-import { formatDate } from '../lib/format'
+import { formatDate, formatInr } from '../lib/format'
 
 export function FriendsPage() {
   const { user, profile } = useAuth()
@@ -23,6 +25,12 @@ export function FriendsPage() {
   const friends = useQuery({
     queryKey: ['friends', user?.id],
     queryFn: () => loadFriendsData(user!.id),
+    enabled: Boolean(user),
+  })
+
+  const balances = useQuery({
+    queryKey: ['friend-balances', user?.id],
+    queryFn: () => loadFriendBalances(user!.id),
     enabled: Boolean(user),
   })
 
@@ -39,6 +47,7 @@ export function FriendsPage() {
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ['friends', user?.id] })
+    await queryClient.invalidateQueries({ queryKey: ['friend-balances', user?.id] })
     await queryClient.invalidateQueries({ queryKey: ['user-search'] })
   }
 
@@ -223,25 +232,42 @@ export function FriendsPage() {
           <p className="muted">Loading friends...</p>
         ) : friends.data?.friends.length ? (
           <ul className="list">
-            {friends.data.friends.map(({ friendship, profile: person }) => (
-              <li key={person.id} className="list-row">
-                <Avatar name={person.display_name} url={person.avatar_url} size={34} />
-                <div className="list-row-main">
-                  <strong>{person.display_name}</strong>
-                  <span className="muted small">
-                    Friends since {formatDate(friendship.responded_at ?? friendship.created_at)}
-                  </span>
-                </div>
-                <button
-                  className="btn btn-ghost btn-small"
-                  type="button"
-                  onClick={() => onRemove(person.id, person.display_name)}
-                  disabled={removeMutation.isPending}
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
+            {friends.data.friends.map(({ friendship, profile: person }) => {
+              const net = balances.data?.[person.id] ?? 0
+              return (
+                <li key={person.id} className="list-row">
+                  <Avatar name={person.display_name} url={person.avatar_url} size={34} />
+                  <div className="list-row-main">
+                    <strong>{person.display_name}</strong>
+                    <span className="muted small">
+                      Friends since {formatDate(friendship.responded_at ?? friendship.created_at)}
+                    </span>
+                  </div>
+                  <div className="friend-balance">
+                    <span className={net === 0 ? 'muted' : net > 0 ? 'positive' : 'negative'}>
+                      {net === 0 ? 'Settled' : formatInr(net)}
+                    </span>
+                    <span className="muted small">
+                      {net === 0 ? 'all square' : net > 0 ? 'owes you' : 'you owe'}
+                    </span>
+                  </div>
+                  <Link
+                    className="btn btn-primary btn-small"
+                    to={`/app/friends/${person.id}/expenses/new`}
+                  >
+                    Add expense
+                  </Link>
+                  <button
+                    className="btn btn-ghost btn-small"
+                    type="button"
+                    onClick={() => onRemove(person.id, person.display_name)}
+                    disabled={removeMutation.isPending}
+                  >
+                    Remove
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <EmptyState
@@ -250,8 +276,8 @@ export function FriendsPage() {
           />
         )}
         <p className="muted small">
-          Friend balances appear once expense entry lands. Group balances already
-          work per group.
+          Balances include direct and group expenses plus settlements. Positive
+          means they owe you.
         </p>
       </section>
     </div>

@@ -111,6 +111,7 @@ export function SettleUpDialog({ group, balances, meId, onClose }: SettleUpDialo
       await queryClient.invalidateQueries({ queryKey: ['group', group.group.id] })
       await queryClient.invalidateQueries({ queryKey: ['groups'] })
       await queryClient.invalidateQueries({ queryKey: ['settlements', group.group.id] })
+      await queryClient.invalidateQueries({ queryKey: ['friend-balances'] })
       onClose()
     },
     onError: (mutationError: Error) => setError(mutationError.message),

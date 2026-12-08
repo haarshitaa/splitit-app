@@ -1024,3 +1024,14 @@ code {
     text-align: left;
   }
 }
+
+.friend-balance {
+  display: grid;
+  justify-items: end;
+  gap: 0.05rem;
+  min-width: 90px;
+}
+
+.friend-balance span:first-child {
+  font-weight: 700;
+}
